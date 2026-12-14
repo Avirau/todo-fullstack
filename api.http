@@ -1,0 +1,94 @@
+### To-Do Full-Stack API: sample requests
+### Works with the VS Code "REST Client" extension (humao.rest-client).
+### Run "Log in" first: its token is reused automatically by the task requests.
+
+@baseUrl = http://localhost:5000/api
+
+### API index
+GET {{baseUrl}}
+
+### Register a new account -> 201
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Demo User",
+  "email": "demo@example.com",
+  "password": "password123"
+}
+
+### Log in -> 200 (returns accessToken, sets HttpOnly refresh cookie)
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "demo@example.com",
+  "password": "password123"
+}
+
+@token = {{login.response.body.accessToken}}
+
+### Current user -> 200
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{token}}
+
+### Tasks without a token -> 401
+GET {{baseUrl}}/tasks
+
+### Create a task -> 201
+# @name created
+POST {{baseUrl}}/tasks
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Finish CSE 230 report",
+  "description": "Introduction, implementation, results and conclusion",
+  "dueDate": "2026-12-20"
+}
+
+@taskId = {{created.response.body.id}}
+
+### List tasks -> 200
+GET {{baseUrl}}/tasks
+Authorization: Bearer {{token}}
+
+### List completed tasks -> 200
+GET {{baseUrl}}/tasks?completed=true
+Authorization: Bearer {{token}}
+
+### Get one task -> 200
+GET {{baseUrl}}/tasks/{{taskId}}
+Authorization: Bearer {{token}}
+
+### Mark complete (PATCH) -> 200
+PATCH {{baseUrl}}/tasks/{{taskId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "isCompleted": true
+}
+
+### Replace task (PUT) -> 200
+PUT {{baseUrl}}/tasks/{{taskId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Finish CSE 230 report (final)",
+  "description": "Ready to submit",
+  "isCompleted": true,
+  "dueDate": "2026-12-21"
+}
+
+### Delete task -> 200
+DELETE {{baseUrl}}/tasks/{{taskId}}
+Authorization: Bearer {{token}}
+
+### Refresh access token (uses the refresh cookie) -> 200
+POST {{baseUrl}}/auth/refresh
+
+### Log out -> 200
+POST {{baseUrl}}/auth/logout
