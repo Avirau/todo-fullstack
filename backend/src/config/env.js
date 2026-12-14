@@ -2,7 +2,9 @@
 const path = require('path');
 
 // Load backend/.env no matter which folder the server is started from.
-require('dotenv').config({ path: path.join(__dirname, '..', '..', '.env'), quiet: true });
+// override: values in backend/.env win over variables already set in the
+// terminal (e.g. an editor that injects another project's .env).
+require('dotenv').config({ path: path.join(__dirname, '..', '..', '.env'), override: true, quiet: true });
 
 const required = ['MONGODB_URI', 'JWT_ACCESS_SECRET', 'JWT_REFRESH_SECRET'];
 const missing = required.filter((key) => !process.env[key]);
